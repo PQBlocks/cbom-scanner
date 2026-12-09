@@ -41,6 +41,45 @@ pqblocks-scan --tls-host example.org --tls-port 443 --json
 - **Honest:** every heuristic and known limitation is written down below and in [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md).
 - **Licence:** Apache-2.0.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    SRC["Source Tree (.py AST + regex across 8 extensions)"] --> DISC["Discovery (discover_file / discover_source)"]
+    TLS["Live TLS Endpoint (--tls-host / --tls-port)"] --> PROBE["tls_probe.probe_endpoint (parse_cipher_suite & cipher_to_assets)"]
+    DISC --> ASSETS["CryptoAsset List (models.CryptoAsset)"]
+    PROBE --> ASSETS
+    ASSETS --> DEAD["DeadlineMapper.map_all -> DeadlineFinding"]
+    ASSETS --> CARS["CARSScorer.evaluate (d1..d5) -> GradeResult (A..F)"]
+    ASSETS --> CBOM["CBOMGenerator.generate -> CycloneDX 1.6 JSON"]
+    ASSETS --> SARIF["SARIFGenerator.generate (PQC001 / PQC002) -> SARIF 2.1.0"]
+    DEAD --> SARIF
+    CARS --> GATE["cli.main (--fail-on Gate: 0 pass / 1 fail / 2 scan error)"]
+```
+
+```mermaid
+sequenceDiagram
+    participant CLI as "cli.main / Python Caller"
+    participant Disc as "Discovery / tls_probe"
+    participant Deadlines as "DeadlineMapper"
+    participant Scorer as "CARSScorer"
+    participant Export as "CBOMGenerator / SARIFGenerator"
+
+    alt Source path scan
+        CLI->>Disc: scan_path(path, errors) -> Discovery.discover_file
+        Disc-->>CLI: list[CryptoAsset]
+    else Live TLS probe
+        CLI->>Disc: probe_endpoint(host, port)
+        Disc-->>CLI: ProbeResult (cipher-derived CryptoAssets)
+    end
+    CLI->>Deadlines: DeadlineMapper.map_all(assets)
+    Deadlines-->>CLI: sorted list[DeadlineFinding]
+    CLI->>Scorer: CARSScorer.evaluate(assets, has_ci_workflow, has_migration_policy)
+    Scorer-->>CLI: GradeResult(score, letter, dimensions)
+    CLI->>Export: CBOMGenerator.generate(assets) & SARIFGenerator.generate(assets, findings)
+    Export-->>CLI: CycloneDX 1.6 JSON & SARIF 2.1.0 log
+```
+
 ## Usage
 
 **Pipeline.** `Discovery` finds assets, then `DeadlineMapper` attaches CNSA 2.0 / FIPS transition years. `CARSScorer` grades the result, and `CBOMGenerator` and `SARIFGenerator` export it.
