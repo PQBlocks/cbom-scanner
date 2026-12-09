@@ -1,5 +1,8 @@
 # pqblocks-scan
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-scan.svg)](https://pypi.org/project/pqblocks-scan/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/scan/)
+
 Cryptography inventory scanner for the post-quantum transition. It finds classical and post-quantum algorithms in source code (Python by syntax tree, other languages by pattern) and in a live TLS endpoint's negotiated cipher suite. It then writes a **CycloneDX 1.6** CBOM (Cryptography Bill of Materials), a **SARIF 2.1.0** report and an A–F readiness grade.
 Use it to get a first inventory of where RSA, ECC, MD5, SHA-1, AES, ML-KEM and ML-DSA appear in a code base, and to gate CI on it.
 It follows CycloneDX 1.6 (`specVersion: "1.6"`), OASIS SARIF 2.1.0, the CNSA 2.0 and NIST IR 8547 transition timelines, and the CARS readiness score (Costa, IACR ePrint 2026/1467).
@@ -100,3 +103,8 @@ The scanner reads files and opens one outbound TLS connection when asked. It per
 ## Part of PQBlocks
 
 [PQBlocks](https://github.com/PQBlocks) builds open, tested building blocks for the post-quantum transition. This package is its cryptography inventory scanner.
+
+## Package Links
+
+- Package Registry: [PyPI (`pqblocks-scan`)](https://pypi.org/project/pqblocks-scan/)
+- Documentation: [PQBlocks Docs](https://pqblocks.github.io/packages/scan/)
